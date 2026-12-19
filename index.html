@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OGLAK SOUND</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tektur:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #010101;
+    --accent: #A1C4CB;
+    --accent-rgb: 161, 196, 203;
+    --white: #FFFFFF;
+    --font: 'Tektur', sans-serif;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--white);
+    font-family: var(--font);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 3D-сцена на весь экран */
+  #bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    transition: opacity 0.7s var(--ease);
+  }
+  #bg.dimmed { opacity: 0; pointer-events: none; }
+  canvas { display: block; }
+
+  /* Общий контейнер интерфейса */
+  .app {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    max-width: 1440px;
+    margin: 0 auto;
+    width: 100%;
+    pointer-events: none;
+  }
+
+  /* Верхняя панель (Home / About / Contacts) */
+  .header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 46px 5.6% 0;
+    pointer-events: none;
+    transition: transform 0.65s var(--ease), opacity 0.5s var(--ease);
+  }
+  .header > * { pointer-events: auto; }
+  body.subpage .header {
+    transform: translateY(-40px);
+    opacity: 0;
+  }
+  body.subpage .header > * { pointer-events: none; }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    text-decoration: none;
+    color: var(--white);
+    font-size: 15px;
+    line-height: 1.41;
+    letter-spacing: 0.09em;
+    cursor: pointer;
+    transition: opacity 0.25s ease, text-shadow 0.3s ease;
+  }
+  .brand:hover {
+    text-shadow: 0 0 10px rgba(var(--accent-rgb), 0.35);
+  }
+  .arrows {
+    display: inline-flex;
+    align-items: center;
+    opacity: 0.46;
+  }
+  .arrows svg { width: 9px; height: 9px; display: block; }
+  .arrows svg + svg { margin-left: -1px; }
+
+  /* Кнопка Donation */
+  .btn-outline {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 143px;
+    height: 38px;
+    color: var(--white);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.41;
+    letter-spacing: 0.09em;
+    text-decoration: none;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    z-index: 60;
+    transform-origin: center;
+    transition: text-shadow 0.3s ease, filter 0.3s ease, transform 0.28s var(--ease);
+  }
+  .btn-outline svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .btn-outline path {
+    fill: rgba(var(--accent-rgb), 0.11);
+    stroke: rgba(var(--accent-rgb), 0.22);
+    stroke-width: 1;
+    transition: fill 0.3s ease, stroke 0.3s ease;
+  }
+  .btn-outline span { position: relative; z-index: 1; }
+  .btn-outline:hover {
+    transform: scale(1.04);
+    text-shadow: 0 0 12px rgba(var(--accent-rgb), 0.55);
+    filter: drop-shadow(0 0 14px rgba(var(--accent-rgb), 0.32));
+  }
+  .btn-outline:hover path {
+    fill: rgba(var(--accent-rgb), 0.2);
+    stroke: rgba(var(--accent-rgb), 0.6);
+  }
+
+  /* Светлая скошенная кнопка (Book Lesson / Buy This Pack) */
+  .btn-solid {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 217px;
+    height: 38px;
+    color: #010101;
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.41;
+    letter-spacing: 0.09em;
+    text-decoration: none;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: filter 0.35s ease, transform 0.25s var(--ease);
+  }
+  .btn-solid svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .btn-solid path {
+    fill: var(--accent);
+    stroke: var(--accent);
+    stroke-width: 1;
+    transition: fill 0.3s ease;
+  }
+  .btn-solid span { position: relative; z-index: 1; }
+  .btn-solid:hover {
+    filter: drop-shadow(0 0 16px rgba(var(--accent-rgb), 0.42));
+    transform: translateY(-1px) scale(1.02);
+  }
+  .btn-solid:hover path { fill: #bce0e7; }
+
+  /* Кнопка Free Pack (тёмная широкая) */
+  .btn-dark-wide {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 217px;
+    height: 38px;
+    color: var(--white);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.41;
+    letter-spacing: 0.09em;
+    text-decoration: none;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: filter 0.35s ease, text-shadow 0.35s ease, transform 0.25s var(--ease);
+  }
+  .btn-dark-wide svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .btn-dark-wide path {
+    fill: rgba(var(--accent-rgb), 0.11);
+    stroke: rgba(var(--accent-rgb), 0.22);
+    stroke-width: 1;
+    transition: fill 0.3s ease, stroke 0.3s ease;
+  }
+  .btn-dark-wide span { position: relative; z-index: 1; }
+  .btn-dark-wide:hover {
+    text-shadow: 0 0 10px rgba(var(--accent-rgb), 0.45);
+    filter: drop-shadow(0 0 14px rgba(var(--accent-rgb), 0.25));
+    transform: translateY(-1px) scale(1.02);
+  }
+  .btn-dark-wide:hover path {
+    fill: rgba(var(--accent-rgb), 0.2);
+    stroke: rgba(var(--accent-rgb), 0.55);
+  }
+
+  /* Нижняя панель навигации — поднимается вверх на Products / Samples (отступ 23px сверху) */
+  .dock {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    transform: translate(-50%, 0);
+    width: min(92vw, 1275px);
+    height: 60px;
+    z-index: 30;
+    pointer-events: auto;
+    transition: bottom 0.78s var(--ease);
+  }
+  body.subpage .dock {
+    bottom: calc(100% - 83px); /* 23px от верхнего края + 60px высота блока */
+  }
+
+  .dock-frame {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 43px;
+    pointer-events: none;
+  }
+  .dock-frame path {
+    fill: none;
+    stroke: rgba(var(--accent-rgb), 0.13);
+    stroke-width: 1;
+  }
+
+  /* Тонкая горизонтальная линия внизу (Line 1011221344) */
+  .bottom-hairline {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    transform: translateX(-50%);
+    width: min(92vw, 1275px);
+    height: 1px;
+    background: rgba(var(--accent-rgb), 0.13);
+    z-index: 15;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.6s ease 0.2s;
+  }
+  body.subpage .bottom-hairline {
+    opacity: 1;
+  }
+
+  /* Пункты нижней панели */
+  .nav-links {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    align-items: center;
+    height: 100%;
+    padding-top: 12px;
+    transition: opacity 0.35s ease;
+  }
+  body.subpage .nav-links {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .nav-link {
+    font-size: 14px;
+    line-height: 1.41;
+    letter-spacing: 0.09em;
+    color: rgba(var(--accent-rgb), 0.46);
+    text-decoration: none;
+    justify-self: center;
+    cursor: pointer;
+    transition: color 0.25s ease, text-shadow 0.25s ease;
+    will-change: transform;
+  }
+  .nav-link[data-page="home"]     { grid-column: 1 / 3; }
+  .nav-link[data-page="about"]    { grid-column: 3 / 5; }
+  .nav-link[data-page="products"] {
+    grid-column: 5 / 9;
+    align-self: start;
+    margin-top: -11px;
+    color: var(--accent);
+  }
+  .nav-link[data-page="samples"]  { grid-column: 9 / 11; }
+  .nav-link[data-page="contacts"] { grid-column: 11 / 13; }
+
+  .nav-link.active { color: var(--white); }
+
+  @keyframes microWiggle {
+    0%   { transform: translate(0, 0) rotate(0deg); }
+    25%  { transform: translate(-1px, -0.6px) rotate(-0.8deg); }
+    50%  { transform: translate(1px, 0.6px) rotate(0.8deg); }
+    75%  { transform: translate(-0.6px, 0.4px) rotate(-0.4deg); }
+    100% { transform: translate(0, 0) rotate(0deg); }
+  }
+
+  .nav-link:hover, .back-btn:hover {
+    color: var(--white);
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
+    animation: microWiggle 0.35s ease-in-out;
+  }
+
+  /* Верхнее состояние поднятой панели (на Products / Samples) */
+  .subpage-bar {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.45s ease 0.2s;
+  }
+  body.subpage .subpage-bar {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .subpage-title {
+    margin-top: 2px;
+    font-size: 14px;
+    line-height: 1.41;
+    letter-spacing: 0.09em;
+    color: var(--white);
+  }
+  .back-btn {
+    position: absolute;
+    left: 0;
+    top: 38px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--white);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.41;
+    letter-spacing: 0.09em;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px 0;
+    transition: text-shadow 0.25s ease;
+  }
+  .back-btn .arrows { opacity: 0.6; }
+
+  /* Секции страниц */
+  .page {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(18px);
+    transition: opacity 0.55s var(--ease), transform 0.65s var(--ease), visibility 0.55s;
+    max-width: 1440px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .page.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  /* 02. ABOUT (отступ 44px от 3D-логотипа до текста) */
+  .about-content {
+    position: absolute;
+    top: 46%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(90vw, 682px);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+  }
+  .about-text {
+    font-size: 12px;
+    line-height: 1.41;
+    letter-spacing: 0.09em;
+    color: rgba(var(--accent-rgb), 0.46);
+  }
+  .about-text strong {
+    color: var(--white);
+    font-weight: 500;
+  }
+  .about-genres {
+    font-size: 12px;
+    line-height: 1.41;
+    letter-spacing: 0.09em;
+    color: var(--accent);
+    max-width: 520px;
+  }
+  .about-genres strong {
+    color: var(--white);
+    font-weight: 500;
+  }
+  .about-pill {
+    margin-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 28px;
+    padding: 12px 32px;
+    border-radius: 999px;
+    background: rgba(var(--accent-rgb), 0.07);
+    border: 1px solid rgba(var(--accent-rgb), 0.14);
+  }
+  .about-pill a {
+    font-size: 12px;
+    letter-spacing: 0.09em;
+    color: var(--white);
+    text-decoration: none;
+    transition: color 0.25s ease, text-shadow 0.25s ease;
+  }
+  .about-pill a:hover {
+    color: var(--accent);
+    text-shadow: 0 0 10px rgba(var(--accent-rgb), 0.5);
+  }
+
+  /* Фигурная карточка (папка) по точному SVG-контуру из Figma */
+  .folder-card {
+    position: relative;
+    display: block;
+    cursor: pointer;
+    transition: transform 0.45s var(--ease), filter 0.45s var(--ease);
+  }
+  .folder-card-mask {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    clip-path: url(#cardMaskClip);
+    -webkit-clip-path: url(#cardMaskClip);
+    background: #0b0d0d;
+  }
+  .folder-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.65s var(--ease), filter 0.45s ease;
+  }
+  .folder-card-stroke {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .folder-card-stroke path {
+    fill: none;
+    stroke: rgba(var(--accent-rgb), 0.2);
+    stroke-width: 1;
+    transition: stroke 0.35s ease;
+  }
+  .folder-card:hover {
+    transform: translateY(-3px);
+    filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.6));
+  }
+  .folder-card:hover img {
+    transform: scale(1.06);
+  }
+  .folder-card:hover .folder-card-stroke path {
+    stroke: rgba(var(--accent-rgb), 0.55);
+  }
+
+  /* Фикс пустого нижнего края в lessons.png — полное заполнение карточки */
+  .lessons-card img {
+    object-position: center top;
+    transform-origin: center top;
+    transform: scale(1.28) translateY(-10%);
+  }
+  .lessons-card:hover img {
+    transform: scale(1.34) translateY(-10%);
+  }
+
+  /* 03. PRODUCTS — нижний ряд карточек ровно на 102px от линии/низа */
+  .products-layout {
+    position: absolute;
+    left: 5.6%;
+    right: 5.6%;
+    bottom: 102px;
+    top: 145px;
+    display: grid;
+    grid-template-columns: 344px 1fr;
+    gap: 8%;
+    align-items: end;
+  }
+  .products-left {
+    align-self: start;
+  }
+  .card-label {
+    font-size: 14px;
+    line-height: 1.41;
+    letter-spacing: 0.09em;
+    color: var(--white);
+    margin-bottom: 16px;
+  }
+  .lessons-card {
+    width: 344px;
+    height: 331px;
+  }
+  .products-right {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 54px;
+  }
+  .products-desc {
+    font-size: 12px;
+    line-height: 1.41;
+    letter-spacing: 0.09em;
+    color: rgba(var(--accent-rgb), 0.46);
+    max-width: 461px;
+    margin-top: 26px;
+  }
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 51px;
+    max-width: 730px;
+  }
+  .mini-card {
+    width: 100%;
+    aspect-ratio: 210 / 202;
+  }
+
+  /* 04. SAMPLES — 118px между карточками, 68px до текста справа */
+  .samples-layout {
+    position: absolute;
+    inset: 140px 5.6% 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 68px;
+  }
+
+  .samples-carousel {
+    position: relative;
+    flex: 1.25;
+    height: 440px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    overflow: hidden;
+  }
+
+  .pack-slide {
+    position: absolute;
+    right: 0;
+    width: min(36vw, 410px);
+    height: min(34.6vw, 394px);
+    transition: transform 0.65s var(--ease), opacity 0.65s var(--ease), filter 0.65s var(--ease);
+    will-change: transform, opacity;
+    cursor: pointer;
+  }
+
+  .pack-slide.is-active {
+    transform: translateX(0) scale(1);
+    opacity: 1;
+    z-index: 3;
+    cursor: default;
+  }
+  .pack-slide.is-prev {
+    transform: translateX(calc(-100% - 118px)) scale(0.62);
+    transform-origin: right center;
+    opacity: 0.42;
+    z-index: 2;
+    filter: brightness(0.75);
+  }
+  .pack-slide.is-prev:hover {
+    opacity: 0.72;
+    filter: brightness(0.95);
+  }
+  .pack-slide.is-next {
+    transform: translateX(calc(100% + 118px)) scale(0.62);
+    opacity: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .pack-slide.is-hidden {
+    transform: translateX(calc(150% + 140px)) scale(0.45);
+    opacity: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .samples-info {
+    flex: 0.8;
+    max-width: 380px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    transition: opacity 0.3s ease, transform 0.4s var(--ease);
+  }
+  .samples-info.is-switching {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  .pack-badge {
+    font-size: 10px;
+    line-height: 1.41;
+    letter-spacing: 0.09em;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .pack-title {
+    font-size: 18px;
+    line-height: 1.41;
+    letter-spacing: 0.09em;
+    color: var(--white);
+    margin-bottom: 18px;
+  }
+  .pack-desc {
+    font-size: 11px;
+    line-height: 1.5;
+    letter-spacing: 0.07em;
+    color: rgba(var(--accent-rgb), 0.46);
+    margin-bottom: 32px;
+  }
+  .samples-controls {
+    position: absolute;
+    right: 5.6%;
+    bottom: 52px;
+    display: flex;
+    align-items: center;
+    gap: 48px;
+  }
+  .pagination {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .page-num {
+    background: none;
+    border: none;
+    font-family: var(--font);
+    font-size: 10px;
+    color: rgba(var(--accent-rgb), 0.46);
+    cursor: pointer;
+    transition: color 0.25s ease, font-size 0.25s ease;
+  }
+  .page-num.active {
+    font-size: 14px;
+    color: var(--white);
+  }
+  .carousel-arrows {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .circle-arrow {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid rgba(var(--accent-rgb), 0.25);
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color 0.25s ease, background 0.25s ease, transform 0.2s ease;
+  }
+  .circle-arrow svg { width: 8px; height: 8px; fill: rgba(var(--accent-rgb), 0.65); }
+  .circle-arrow:hover {
+    border-color: rgba(var(--accent-rgb), 0.7);
+    background: rgba(var(--accent-rgb), 0.12);
+    transform: scale(1.08);
+  }
+  .circle-arrow:hover svg { fill: var(--white); }
+
+  /* 05. CONTACTS — центрированные наушники по диагонали и эффект дыхания */
+  .contacts-bg {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  @keyframes breathe {
+    0%, 100% { transform: rotate(22deg) scale(1); opacity: 0.30; }
+    50%      { transform: rotate(22deg) scale(1.06); opacity: 0.38; }
+  }
+  .contacts-bg img {
+    width: 680px;
+    height: 680px;
+    object-fit: contain;
+    opacity: 0.30;
+    transform-origin: center center;
+    transform: rotate(22deg);
+    animation: breathe 11s ease-in-out infinite;
+    will-change: transform, opacity;
+  }
+  .contacts-content {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 24px 60px;
+  }
+  .contacts-title {
+    font-size: 18px;
+    line-height: 1.41;
+    letter-spacing: 0.09em;
+    color: var(--white);
+    margin-bottom: 24px;
+  }
+  .contacts-desc {
+    max-width: 682px;
+    font-size: 12px;
+    line-height: 1.41;
+    letter-spacing: 0.09em;
+    color: rgba(var(--accent-rgb), 0.46);
+    margin-bottom: 40px;
+  }
+  .contacts-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 39px;
+  }
+  .contacts-links a {
+    font-size: 10px;
+    line-height: 1.41;
+    letter-spacing: 0.09em;
+    color: var(--white);
+    text-decoration: none;
+    transition: color 0.25s ease, text-shadow 0.25s ease;
+  }
+  .contacts-links a:hover {
+    color: var(--accent);
+    text-shadow: 0 0 10px rgba(var(--accent-rgb), 0.55);
+  }
+
+  /* Адаптив */
+  @media (max-width: 960px) {
+    .products-layout {
+      grid-template-columns: 1fr;
+      overflow-y: auto;
+      bottom: 40px;
+      gap: 32px;
+    }
+    .lessons-card { width: 100%; max-width: 344px; height: 260px; }
+    .products-grid { gap: 20px; }
+    .samples-layout { flex-direction: column; gap: 28px; }
+    .samples-carousel { width: 100%; height: 290px; justify-content: center; }
+    .pack-slide { right: auto; }
+    .pack-slide.is-prev, .pack-slide.is-next { display: none; }
+    .pack-slide.is-active { width: 280px; height: 270px; }
+    .contacts-links { gap: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Общая SVG-маска карточек из Figma -->
+<svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+  <defs>
+    <clipPath id="cardMaskClip" clipPathUnits="objectBoundingBox">
+      <path transform="scale(0.0047619 0.0049505)" d="M28.9841 0.5C18.4907 0.5 9.98405 9.00659 9.98405 19.5V106.197C9.98405 110.491 8.27829 114.609 5.24202 117.646C2.20576 120.682 0.5 124.8 0.5 129.094V182.773C0.5 193.266 9.00659 201.773 19.5 201.773H175.286C180.325 201.773 185.158 199.771 188.721 196.208L203.935 180.993C207.499 177.43 209.5 172.597 209.5 167.558V19.5C209.5 9.00657 200.994 0.5 190.5 0.5H28.9841Z"/>
+    </clipPath>
+  </defs>
+</svg>
+
+<div id="bg"></div>
+
+<div class="app">
+  <!-- Верхняя панель -->
+  <header class="header">
+    <a class="brand" data-go="home">
+      <span class="arrows" aria-hidden="true">
+        <svg viewBox="0 0 9 9" fill="#A1C4CB"><polygon points="1,1 8,4.5 1,8"/></svg>
+        <svg viewBox="0 0 9 9" fill="#A1C4CB"><polygon points="1,1 8,4.5 1,8"/></svg>
+      </span>
+      <span>OGLAK SOUND</span>
+    </a>
+
+    <a href="#donation" class="btn-outline">
+      <svg viewBox="0 0 143 38" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M 1,1 L 133,1 L 142,10 L 142,37 L 10,37 L 1,28 Z"/>
+      </svg>
+      <span>Donation</span>
+    </a>
+  </header>
+
+  <!-- 01. HOME -->
+  <section id="page-home" class="page active"></section>
+
+  <!-- 02. ABOUT -->
+  <section id="page-about" class="page">
+    <div class="about-content">
+      <p class="about-text">
+        I am an independent electronic music producer, sound designer, and graphic designer from Kharkiv, Ukraine, releasing music under the name <strong>OGLAK</strong> (pronounced /'o:lɑk/ — oh-lak).
+      </p>
+      <p class="about-text">
+        I craft deep, atmospheric electronics at the intersection of late-night urban vibes and meditative soundscapes, focusing on textured sound design, warm sub-bass, and melodic grooves.
+      </p>
+      <p class="about-genres">
+        <strong>Key Genres:</strong> Future Garage, Chillstep, 2-step, Ambient, Post-dubstep, Deep dubstep, Psychill, Chillwave, Experimental, Lofi Hip Hop.
+      </p>
+      <div class="about-pill">
+        <a href="#" target="_blank" rel="noopener">Bandcamp</a>
+        <a href="#" target="_blank" rel="noopener">Spotify</a>
+        <a href="#" target="_blank" rel="noopener">Apple Music</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03. PRODUCTS -->
+  <section id="page-products" class="page">
+    <div class="products-layout">
+      <div class="products-left">
+        <div class="card-label">Online Lessons</div>
+        <div class="folder-card lessons-card">
+          <div class="folder-card-mask">
+            <img src="./assets/lessons.png" alt="Online Lessons">
+          </div>
+          <svg class="folder-card-stroke" viewBox="0 0 210 202" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M28.9841 0.5C18.4907 0.5 9.98405 9.00659 9.98405 19.5V106.197C9.98405 110.491 8.27829 114.609 5.24202 117.646C2.20576 120.682 0.5 124.8 0.5 129.094V182.773C0.5 193.266 9.00659 201.773 19.5 201.773H175.286C180.325 201.773 185.158 199.771 188.721 196.208L203.935 180.993C207.499 177.43 209.5 172.597 209.5 167.558V19.5C209.5 9.00657 200.994 0.5 190.5 0.5H28.9841Z"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="products-right">
+        <div>
+          <a href="#book-lesson" class="btn-solid">
+            <svg viewBox="0 0 217 38" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M 1,1 L 207,1 L 216,10 L 216,37 L 10,37 L 1,28 Z"/>
+            </svg>
+            <span>Book Lesson</span>
+          </a>
+          <p class="products-desc">
+            Bring the OGLAK sound into your space. Explore limited vinyl, cassettes, merch, and 1-on-1 online lessons crafted to inspire your everyday life and creativity.
+          </p>
+        </div>
+
+        <div class="products-grid">
+          <div>
+            <div class="card-label">Merch</div>
+            <div class="folder-card mini-card">
+              <div class="folder-card-mask">
+                <img src="./assets/merch.png" alt="Merch">
+              </div>
+              <svg class="folder-card-stroke" viewBox="0 0 210 202" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M28.9841 0.5C18.4907 0.5 9.98405 9.00659 9.98405 19.5V106.197C9.98405 110.491 8.27829 114.609 5.24202 117.646C2.20576 120.682 0.5 124.8 0.5 129.094V182.773C0.5 193.266 9.00659 201.773 19.5 201.773H175.286C180.325 201.773 185.158 199.771 188.721 196.208L203.935 180.993C207.499 177.43 209.5 172.597 209.5 167.558V19.5C209.5 9.00657 200.994 0.5 190.5 0.5H28.9841Z"/>
+              </svg>
+            </div>
+          </div>
+          <div>
+            <div class="card-label">Vinyl</div>
+            <div class="folder-card mini-card">
+              <div class="folder-card-mask">
+                <img src="./assets/vinyl.png" alt="Vinyl">
+              </div>
+              <svg class="folder-card-stroke" viewBox="0 0 210 202" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M28.9841 0.5C18.4907 0.5 9.98405 9.00659 9.98405 19.5V106.197C9.98405 110.491 8.27829 114.609 5.24202 117.646C2.20576 120.682 0.5 124.8 0.5 129.094V182.773C0.5 193.266 9.00659 201.773 19.5 201.773H175.286C180.325 201.773 185.158 199.771 188.721 196.208L203.935 180.993C207.499 177.43 209.5 172.597 209.5 167.558V19.5C209.5 9.00657 200.994 0.5 190.5 0.5H28.9841Z"/>
+              </svg>
+            </div>
+          </div>
+          <div>
+            <div class="card-label">Cassettes</div>
+            <div class="folder-card mini-card">
+              <div class="folder-card-mask">
+                <img src="./assets/cassettes.png" alt="Cassettes">
+              </div>
+              <svg class="folder-card-stroke" viewBox="0 0 210 202" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M28.9841 0.5C18.4907 0.5 9.98405 9.00659 9.98405 19.5V106.197C9.98405 110.491 8.27829 114.609 5.24202 117.646C2.20576 120.682 0.5 124.8 0.5 129.094V182.773C0.5 193.266 9.00659 201.773 19.5 201.773H175.286C180.325 201.773 185.158 199.771 188.721 196.208L203.935 180.993C207.499 177.43 209.5 172.597 209.5 167.558V19.5C209.5 9.00657 200.994 0.5 190.5 0.5H28.9841Z"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04. SAMPLES -->
+  <section id="page-samples" class="page">
+    <div class="samples-layout">
+      <div class="samples-carousel" id="samplesCarousel"></div>
+
+      <div class="samples-info">
+        <div class="pack-badge" id="packBadge">Free</div>
+        <h2 class="pack-title" id="packTitle">Melodic Techno Sample Pack</h2>
+        <p class="pack-desc" id="packDesc">
+          Dark, deep and expansive: Dark Melodic Techno explores the sound of techno through a curated collection of stomping beats, big-room basslines, and expansive melodic progressions. Get to grips with an extensive, authentic set of tools for the club for a no-frills take on the fundamentals of techno.
+        </p>
+
+        <a href="#pack-action" id="packBtn" class="btn-dark-wide">
+          <svg viewBox="0 0 217 38" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M 1,1 L 207,1 L 216,10 L 216,37 L 10,37 L 1,28 Z"/>
+          </svg>
+          <span id="packBtnText">Get This Pack Free</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="samples-controls">
+      <div class="pagination" id="pagination">
+        <button class="page-num active" data-index="0">1</button>
+        <button class="page-num" data-index="1">2</button>
+        <button class="page-num" data-index="2">3</button>
+        <button class="page-num" data-index="3">4</button>
+      </div>
+      <div class="carousel-arrows">
+        <button class="circle-arrow" id="arrowPrev" aria-label="Предыдущий">
+          <svg viewBox="0 0 9 9"><polygon points="7,1 2,4.5 7,8"/></svg>
+        </button>
+        <button class="circle-arrow" id="arrowNext" aria-label="Следующий">
+          <svg viewBox="0 0 9 9"><polygon points="2,1 7,4.5 2,8"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05. CONTACTS -->
+  <section id="page-contacts" class="page">
+    <div class="contacts-bg">
+      <img src="./assets/headphones.jpg" alt="" aria-hidden="true">
+    </div>
+    <div class="contacts-content">
+      <h2 class="contacts-title">Contact / Collaboration / Resources</h2>
+      <p class="contacts-desc">
+        Open for collaborations, bookings, and creative projects. Follow my channels to stay updated, and consider supporting my work with a donation — it directly fuels new music and independent art.
+      </p>
+      <div class="contacts-links">
+        <a href="#" target="_blank" rel="noopener">Bandcamp</a>
+        <a href="#" target="_blank" rel="noopener">Spotify</a>
+        <a href="#" target="_blank" rel="noopener">Apple Music</a>
+        <a href="#" target="_blank" rel="noopener">YouTube</a>
+        <a href="#" target="_blank" rel="noopener">Instagram</a>
+        <a href="#" target="_blank" rel="noopener">TikTok</a>
+        <a href="#" target="_blank" rel="noopener">Behance</a>
+        <a href="mailto:hello@example.com">Gmail</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Тонкая линия внизу для Products / Samples -->
+<div class="bottom-hairline" aria-hidden="true"></div>
+
+<!-- Единая навигационная панель -->
+<div class="dock" id="dock">
+  <svg class="dock-frame" viewBox="0 0 1275 43" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M 0,1 L 415,1 L 450,42 L 825,42 L 860,1 L 1275,1"/>
+  </svg>
+
+  <nav class="nav-links" aria-label="Основная навигация">
+    <a class="nav-link active" data-page="home">Home</a>
+    <a class="nav-link" data-page="about">About</a>
+    <a class="nav-link" data-page="products">Products</a>
+    <a class="nav-link" data-page="samples">Samples</a>
+    <a class="nav-link" data-page="contacts">Contacts</a>
+  </nav>
+
+  <div class="subpage-bar">
+    <button class="back-btn" id="backBtn">
+      <span class="arrows" aria-hidden="true">
+        <svg viewBox="0 0 9 9" fill="#A1C4CB"><polygon points="8,1 1,4.5 8,8"/></svg>
+        <svg viewBox="0 0 9 9" fill="#A1C4CB"><polygon points="8,1 1,4.5 8,8"/></svg>
+      </span>
+      <span>Back</span>
+    </button>
+    <div class="subpage-title" id="subpageTitle">Products</div>
+  </div>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+/* --- 3D ЛОГОТИП --- */
+const BG = 0x010101;
+const bgEl = document.getElementById('bg');
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(BG);
+scene.fog = new THREE.Fog(BG, 14, 42);
+
+const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(0, 0, 12);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+bgEl.appendChild(renderer.domElement);
+
+const polys = [
+  [[1578.54,1796.66],[1038.93,1394.6],[1504.9,789.64],[1215.45,1377.71]],
+  [[1733.47,1904.01],[1506.85,1593.18],[1739.97,1095.54],[1480.82,560.01],[1914.15,1072.96],[1599.49,1579.78]]
+];
+
+const all = polys.flat();
+const xs = all.map(p => p[0]), ys = all.map(p => p[1]);
+const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+const height = Math.max(...ys) - Math.min(...ys);
+const k = 6 / height;
+
+const group = new THREE.Group();
+const material = new THREE.MeshStandardMaterial({
+  color: 0x1b1d1d, roughness: 0.45, metalness: 0.6
+});
+
+for (const pts of polys) {
+  const shape = new THREE.Shape();
+  pts.forEach(([x, y], i) => {
+    const X = (x - cx) * k, Y = -(y - cy) * k;
+    i ? shape.lineTo(X, Y) : shape.moveTo(X, Y);
+  });
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.9, bevelEnabled: true, bevelThickness: 0.06,
+    bevelSize: 0.06, bevelSegments: 3
+  });
+  geo.translate(0, 0, -0.45);
+  group.add(new THREE.Mesh(geo, material));
+}
+
+group.position.z = -6;
+scene.add(group);
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+const key = new THREE.DirectionalLight(0xbfd4d4, 1.4);
+key.position.set(5, 6, 8);
+scene.add(key);
+const rim = new THREE.DirectionalLight(0x6f8f8f, 1.2);
+rim.position.set(-6, -2, -4);
+scene.add(rim);
+
+const mouse = { x: 0, y: 0 }, target = { x: 0, y: 0 };
+addEventListener('pointermove', e => {
+  target.x = (e.clientX / innerWidth - 0.5) * 2;
+  target.y = (e.clientY / innerHeight - 0.5) * 2;
+});
+
+let logoTargetY = 0.35;
+let logoTargetScale = 0.96;
+let logoCurrY = 0.35;
+let logoCurrScale = 0.96;
+
+const clock = new THREE.Clock();
+function tick() {
+  const t = clock.getElapsedTime();
+  mouse.x += (target.x - mouse.x) * 0.04;
+  mouse.y += (target.y - mouse.y) * 0.04;
+
+  logoCurrY += (logoTargetY - logoCurrY) * 0.06;
+  logoCurrScale += (logoTargetScale - logoCurrScale) * 0.06;
+
+  group.scale.setScalar(logoCurrScale);
+  group.rotation.y = t * 0.25 + mouse.x * 0.3;
+  group.rotation.x = Math.sin(t * 0.3) * 0.08 + mouse.y * 0.15;
+  group.position.x = mouse.x * 0.4;
+  group.position.y = logoCurrY - mouse.y * 0.25;
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(tick);
+}
+tick();
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+/* --- НАВИГАЦИЯ (SPA) --- */
+const pages = document.querySelectorAll('.page');
+const navLinks = document.querySelectorAll('.nav-link');
+const subpageTitle = document.getElementById('subpageTitle');
+
+function goTo(pageName) {
+  pages.forEach(p => p.classList.toggle('active', p.id === `page-${pageName}`));
+  navLinks.forEach(l => l.classList.toggle('active', l.dataset.page === pageName));
+
+  const isSub = pageName === 'products' || pageName === 'samples';
+  document.body.classList.toggle('subpage', isSub);
+
+  if (pageName === 'products') subpageTitle.textContent = 'Products';
+  if (pageName === 'samples') subpageTitle.textContent = 'Sample Packs';
+
+  if (pageName === 'home') {
+    bgEl.classList.remove('dimmed');
+    logoTargetY = 0.35;
+    logoTargetScale = 0.96;
+  } else if (pageName === 'about') {
+    bgEl.classList.remove('dimmed');
+    logoTargetY = 3.05;
+    logoTargetScale = 0.46;
+  } else {
+    bgEl.classList.add('dimmed');
+  }
+}
+
+navLinks.forEach(link => {
+  link.addEventListener('click', e => {
+    e.preventDefault();
+    goTo(link.dataset.page);
+  });
+});
+
+document.querySelectorAll('[data-go]').forEach(el => {
+  el.addEventListener('click', e => {
+    e.preventDefault();
+    goTo(el.dataset.go);
+  });
+});
+
+document.getElementById('backBtn').addEventListener('click', () => goTo('home'));
+
+/* --- КАРУСЕЛЬ SAMPLE PACKS --- */
+const CARD_STROKE_SVG = `<svg class="folder-card-stroke" viewBox="0 0 210 202" preserveAspectRatio="none" aria-hidden="true"><path d="M28.9841 0.5C18.4907 0.5 9.98405 9.00659 9.98405 19.5V106.197C9.98405 110.491 8.27829 114.609 5.24202 117.646C2.20576 120.682 0.5 124.8 0.5 129.094V182.773C0.5 193.266 9.00659 201.773 19.5 201.773H175.286C180.325 201.773 185.158 199.771 188.721 196.208L203.935 180.993C207.499 177.43 209.5 172.597 209.5 167.558V19.5C209.5 9.00657 200.994 0.5 190.5 0.5H28.9841Z"/></svg>`;
+
+const packs = [
+  {
+    badge: 'Free',
+    title: 'Melodic Techno Sample Pack',
+    desc: 'Dark, deep and expansive: Dark Melodic Techno explores the sound of techno through a curated collection of stomping beats, big-room basslines, and expansive melodic progressions. Get to grips with an extensive, authentic set of tools for the club for a no-frills take on the fundamentals of techno.',
+    btn: 'Get This Pack Free',
+    paid: false,
+    img: './assets/sample-pack.png'
+  },
+  {
+    badge: 'Buy',
+    title: 'Melodic Techno Sample Pack',
+    desc: 'Dark, deep and expansive: Dark Melodic Techno explores the sound of techno through a curated collection of stomping beats, big-room basslines, and expansive melodic progressions. Get to grips with an extensive, authentic set of tools for the club for a no-frills take on the fundamentals of techno.',
+    btn: 'Buy This Pack',
+    paid: true,
+    img: './assets/sample-pack.png'
+  },
+  {
+    badge: 'Free',
+    title: 'Future Garage Atmosphere',
+    desc: 'Textured foley loops, warm sub-bass hits, vinyl crackles, and late-night vocal chops tailored for Future Garage, 2-step, and Chillstep productions.',
+    btn: 'Get This Pack Free',
+    paid: false,
+    img: './assets/sample-pack.png'
+  },
+  {
+    badge: 'Buy',
+    title: 'OGLAK Analog Textures',
+    desc: 'Deep ambient pads, evolving Serum 2 presets, and organic percussive one-shots designed to add warmth and movement to your arrangements.',
+    btn: 'Buy This Pack',
+    paid: true,
+    img: './assets/sample-pack.png'
+  }
+];
+
+const carouselEl = document.getElementById('samplesCarousel');
+const samplesInfo = document.querySelector('.samples-info');
+const packBadge = document.getElementById('packBadge');
+const packTitle = document.getElementById('packTitle');
+const packDesc = document.getElementById('packDesc');
+const packBtn = document.getElementById('packBtn');
+const packBtnText = document.getElementById('packBtnText');
+const pageNums = document.querySelectorAll('.page-num');
+
+let packIndex = 0;
+
+const slideEls = packs.map((p, i) => {
+  const card = document.createElement('div');
+  card.className = 'folder-card pack-slide';
+  card.innerHTML = `<div class="folder-card-mask"><img src="${p.img}" alt="${p.title}"></div>${CARD_STROKE_SVG}`;
+  card.addEventListener('click', () => {
+    if (i !== packIndex) renderPack(i);
+  });
+  carouselEl.appendChild(card);
+  return card;
+});
+
+function renderPack(idx, instant = false) {
+  const total = packs.length;
+  packIndex = (idx + total) % total;
+  const prevIdx = (packIndex - 1 + total) % total;
+  const nextIdx = (packIndex + 1) % total;
+
+  slideEls.forEach((el, i) => {
+    el.classList.remove('is-active', 'is-prev', 'is-next', 'is-hidden');
+    if (i === packIndex) el.classList.add('is-active');
+    else if (i === prevIdx) el.classList.add('is-prev');
+    else if (i === nextIdx) el.classList.add('is-next');
+    else el.classList.add('is-hidden');
+  });
+
+  pageNums.forEach((btn, i) => btn.classList.toggle('active', i === packIndex));
+
+  const applyText = () => {
+    const p = packs[packIndex];
+    packBadge.textContent = p.badge;
+    packTitle.textContent = p.title;
+    packDesc.textContent = p.desc;
+    packBtnText.textContent = p.btn;
+    packBtn.className = p.paid ? 'btn-solid' : 'btn-dark-wide';
+  };
+
+  if (instant) {
+    applyText();
+  } else {
+    samplesInfo.classList.add('is-switching');
+    setTimeout(() => {
+      applyText();
+      samplesInfo.classList.remove('is-switching');
+    }, 220);
+  }
+}
+
+renderPack(0, true);
+
+document.getElementById('arrowPrev').addEventListener('click', () => renderPack(packIndex - 1));
+document.getElementById('arrowNext').addEventListener('click', () => renderPack(packIndex + 1));
+pageNums.forEach(btn => btn.addEventListener('click', () => renderPack(Number(btn.dataset.index))));
+</script>
+</body>
+</html>
