@@ -139,7 +139,7 @@
     stroke: rgba(var(--accent-rgb), 0.6);
   }
 
-  /* Светлая скошенная кнопка (Book Lesson / Buy This Pack) */
+  /* Светлая скошенная кнопка (Book Lesson / Buy This Pack / Send) */
   .btn-solid {
     position: relative;
     display: inline-flex;
@@ -221,7 +221,7 @@
     stroke: rgba(var(--accent-rgb), 0.55);
   }
 
-  /* Нижняя панель навигации — поднимается вверх на Products / Samples (отступ 23px сверху) */
+  /* Нижняя панель навигации — поднимается вверх на подстраницах */
   .dock {
     position: fixed;
     left: 50%;
@@ -234,7 +234,7 @@
     transition: bottom 0.78s var(--ease);
   }
   body.subpage .dock {
-    bottom: calc(100% - 83px); /* 23px от верхнего края + 60px высота блока */
+    bottom: calc(100% - 83px);
   }
 
   .dock-frame {
@@ -265,9 +265,7 @@
     opacity: 0;
     transition: opacity 0.6s ease 0.2s;
   }
-  body.subpage .bottom-hairline {
-    opacity: 1;
-  }
+  body.subpage .bottom-hairline { opacity: 1; }
 
   /* Пункты нижней панели */
   .nav-links {
@@ -280,10 +278,7 @@
     padding-top: 12px;
     transition: opacity 0.35s ease;
   }
-  body.subpage .nav-links {
-    opacity: 0;
-    pointer-events: none;
-  }
+  body.subpage .nav-links { opacity: 0; pointer-events: none; }
 
   .nav-link {
     font-size: 14px;
@@ -306,7 +301,6 @@
   }
   .nav-link[data-page="samples"]  { grid-column: 9 / 11; }
   .nav-link[data-page="contacts"] { grid-column: 11 / 13; }
-
   .nav-link.active { color: var(--white); }
 
   @keyframes microWiggle {
@@ -323,7 +317,7 @@
     animation: microWiggle 0.35s ease-in-out;
   }
 
-  /* Верхнее состояние поднятой панели (на Products / Samples) */
+  /* Верхнее состояние поднятой панели (подстраницы) */
   .subpage-bar {
     position: absolute;
     inset: 0;
@@ -334,10 +328,7 @@
     opacity: 0;
     transition: opacity 0.45s ease 0.2s;
   }
-  body.subpage .subpage-bar {
-    opacity: 1;
-    pointer-events: auto;
-  }
+  body.subpage .subpage-bar { opacity: 1; pointer-events: auto; }
   .subpage-title {
     margin-top: 2px;
     font-size: 14px;
@@ -386,7 +377,7 @@
     transform: translateY(0);
   }
 
-  /* 02. ABOUT (отступ 44px от 3D-логотипа до текста) */
+  /* 02. ABOUT */
   .about-content {
     position: absolute;
     top: 46%;
@@ -405,10 +396,7 @@
     letter-spacing: 0.09em;
     color: rgba(var(--accent-rgb), 0.46);
   }
-  .about-text strong {
-    color: var(--white);
-    font-weight: 500;
-  }
+  .about-text strong { color: var(--white); font-weight: 500; }
   .about-genres {
     font-size: 12px;
     line-height: 1.41;
@@ -416,10 +404,7 @@
     color: var(--accent);
     max-width: 520px;
   }
-  .about-genres strong {
-    color: var(--white);
-    font-weight: 500;
-  }
+  .about-genres strong { color: var(--white); font-weight: 500; }
   .about-pill {
     margin-top: 10px;
     display: inline-flex;
@@ -483,22 +468,8 @@
     transform: translateY(-3px);
     filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.6));
   }
-  .folder-card:hover img {
-    transform: scale(1.06);
-  }
-  .folder-card:hover .folder-card-stroke path {
-    stroke: rgba(var(--accent-rgb), 0.55);
-  }
-
-  /* Фикс пустого нижнего края в lessons.png — полное заполнение карточки */
-  .lessons-card img {
-    object-position: center top;
-    transform-origin: center top;
-    transform: scale(1.28) translateY(-10%);
-  }
-  .lessons-card:hover img {
-    transform: scale(1.34) translateY(-10%);
-  }
+  .folder-card:hover img { transform: scale(1.06); }
+  .folder-card:hover .folder-card-stroke path { stroke: rgba(var(--accent-rgb), 0.55); }
 
   /* 03. PRODUCTS — нижний ряд карточек ровно на 102px от линии/низа */
   .products-layout {
@@ -512,9 +483,7 @@
     gap: 8%;
     align-items: end;
   }
-  .products-left {
-    align-self: start;
-  }
+  .products-left { align-self: start; }
   .card-label {
     font-size: 14px;
     line-height: 1.41;
@@ -522,10 +491,7 @@
     color: var(--white);
     margin-bottom: 16px;
   }
-  .lessons-card {
-    width: 344px;
-    height: 331px;
-  }
+  .lessons-card { width: 344px; height: 331px; }
   .products-right {
     display: flex;
     flex-direction: column;
@@ -546,84 +512,151 @@
     gap: 51px;
     max-width: 730px;
   }
-  .mini-card {
-    width: 100%;
-    aspect-ratio: 210 / 202;
-  }
+  .mini-card { width: 100%; aspect-ratio: 210 / 202; }
 
-  /* 04. SAMPLES — 118px между карточками, 68px до текста справа */
-  .samples-layout {
+  /* 03.2. BOOK LESSON (Online Lesson Form) */
+  .book-layout {
     position: absolute;
-    inset: 140px 5.6% 52px;
+    inset: 0;
     display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 68px;
-  }
-
-  .samples-carousel {
-    position: relative;
-    flex: 1.25;
-    height: 440px;
-    display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: flex-end;
+    padding-bottom: 113px;
+  }
+  .book-desc {
+    width: min(90vw, 503px);
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.41;
+    letter-spacing: 0.09em;
+    color: rgba(var(--accent-rgb), 0.72);
+    margin-bottom: 34px;
+  }
+  .book-form {
+    width: min(90vw, 367px);
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .book-input, .book-textarea {
+    width: 100%;
+    background: rgba(73, 89, 92, 0.12);
+    border: 1px solid rgba(var(--accent-rgb), 0.45);
+    color: var(--white);
+    font-family: var(--font);
+    font-size: 12px;
+    line-height: 1.41;
+    letter-spacing: 0.09em;
+    padding: 0 20px;
+    outline: none;
+    transition: border-color 0.25s ease, background 0.25s ease;
+  }
+  .book-input { height: 41px; border-radius: 100px; }
+  .book-textarea { height: 160px; border-radius: 18.5px; padding: 16px 20px; resize: none; }
+  .book-input::placeholder, .book-textarea::placeholder { color: #424242; }
+  .book-input:focus, .book-textarea:focus {
+    border-color: var(--accent);
+    background: rgba(73, 89, 92, 0.22);
+  }
+  .book-submit { width: 100%; height: 38px; margin-top: 7px; }
+  .book-error { text-align: center; font-size: 11px; color: #ff8a8a; min-height: 16px; margin-top: 4px; }
+
+  /* 03.3. THANKS */
+  .thanks-layout {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding-bottom: 274px;
+    text-align: center;
+    pointer-events: none;
+  }
+  .thanks-line-1 {
+    font-size: 12px;
+    line-height: 1.41;
+    letter-spacing: 0.09em;
+    color: rgba(var(--accent-rgb), 0.46);
+    margin-bottom: 4px;
+  }
+  .thanks-line-2 {
+    font-size: 12px;
+    line-height: 1.41;
+    letter-spacing: 0.09em;
+    color: var(--accent);
+  }
+
+  /* 04. SAMPLES — точная сетка Figma (1440px) */
+  #page-samples {
+    max-width: 100%;
     overflow: hidden;
   }
-
+  .samples-stage {
+    position: relative;
+    width: 1440px;
+    height: 100%;
+    margin: 0 auto;
+    overflow: visible;
+  }
   .pack-slide {
     position: absolute;
-    right: 0;
-    width: min(36vw, 410px);
-    height: min(34.6vw, 394px);
-    transition: transform 0.65s var(--ease), opacity 0.65s var(--ease), filter 0.65s var(--ease);
-    will-change: transform, opacity;
+    transition: left 0.65s var(--ease), top 0.65s var(--ease), width 0.65s var(--ease), height 0.65s var(--ease), opacity 0.65s var(--ease), filter 0.65s var(--ease);
+    will-change: left, top, width, height, opacity;
     cursor: pointer;
   }
-
   .pack-slide.is-active {
-    transform: translateX(0) scale(1);
+    left: 497px;
+    top: 201.25px;
+    width: 446.5px;
+    height: 429.99px;
     opacity: 1;
     z-index: 3;
+    filter: brightness(1);
     cursor: default;
   }
   .pack-slide.is-prev {
-    transform: translateX(calc(-100% - 118px)) scale(0.62);
-    transform-origin: right center;
-    opacity: 0.42;
+    left: 82px;
+    top: 273px;
+    width: 297.5px;
+    height: 286.5px;
+    opacity: 0.68;
     z-index: 2;
-    filter: brightness(0.75);
+    filter: brightness(0.85);
   }
-  .pack-slide.is-prev:hover {
-    opacity: 0.72;
-    filter: brightness(0.95);
-  }
+  .pack-slide.is-prev:hover { opacity: 0.95; filter: brightness(1); }
   .pack-slide.is-next {
-    transform: translateX(calc(100% + 118px)) scale(0.62);
-    opacity: 0;
-    z-index: 1;
-    pointer-events: none;
+    left: 1358px;
+    top: 273px;
+    width: 297.5px;
+    height: 286.5px;
+    opacity: 0.68;
+    z-index: 2;
+    filter: brightness(0.85);
   }
   .pack-slide.is-hidden {
-    transform: translateX(calc(150% + 140px)) scale(0.45);
+    left: 1700px;
+    top: 273px;
+    width: 297.5px;
+    height: 286.5px;
     opacity: 0;
     z-index: 0;
     pointer-events: none;
   }
 
   .samples-info {
-    flex: 0.8;
-    max-width: 380px;
+    position: absolute;
+    left: 1011px;
+    top: 240px;
+    width: 302px;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    z-index: 5;
     transition: opacity 0.3s ease, transform 0.4s var(--ease);
   }
-  .samples-info.is-switching {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-
+  .samples-info.is-switching { opacity: 0; transform: translateY(10px); }
   .pack-badge {
     font-size: 10px;
     line-height: 1.41;
@@ -647,17 +680,14 @@
   }
   .samples-controls {
     position: absolute;
-    right: 5.6%;
+    right: 82px;
     bottom: 52px;
     display: flex;
     align-items: center;
     gap: 48px;
+    z-index: 6;
   }
-  .pagination {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-  }
+  .pagination { display: flex; align-items: center; gap: 20px; }
   .page-num {
     background: none;
     border: none;
@@ -667,15 +697,8 @@
     cursor: pointer;
     transition: color 0.25s ease, font-size 0.25s ease;
   }
-  .page-num.active {
-    font-size: 14px;
-    color: var(--white);
-  }
-  .carousel-arrows {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-  }
+  .page-num.active { font-size: 14px; color: var(--white); }
+  .carousel-arrows { display: flex; align-items: center; gap: 20px; }
   .circle-arrow {
     width: 26px;
     height: 26px;
@@ -766,21 +789,31 @@
   }
 
   /* Адаптив */
+  @media (max-width: 1439px) {
+    .samples-stage { transform: scale(0.92); transform-origin: center center; }
+  }
+  @media (max-width: 1200px) {
+    .samples-stage { transform: scale(0.78); transform-origin: center center; }
+  }
   @media (max-width: 960px) {
-    .products-layout {
-      grid-template-columns: 1fr;
-      overflow-y: auto;
-      bottom: 40px;
-      gap: 32px;
-    }
+    .products-layout { grid-template-columns: 1fr; overflow-y: auto; bottom: 40px; gap: 32px; }
     .lessons-card { width: 100%; max-width: 344px; height: 260px; }
     .products-grid { gap: 20px; }
-    .samples-layout { flex-direction: column; gap: 28px; }
-    .samples-carousel { width: 100%; height: 290px; justify-content: center; }
-    .pack-slide { right: auto; }
-    .pack-slide.is-prev, .pack-slide.is-next { display: none; }
-    .pack-slide.is-active { width: 280px; height: 270px; }
     .contacts-links { gap: 20px; }
+    .samples-stage {
+      width: 100%;
+      transform: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 90px 20px 80px;
+      gap: 24px;
+    }
+    .pack-slide.is-prev, .pack-slide.is-next, .pack-slide.is-hidden { display: none; }
+    .pack-slide.is-active { position: relative; left: auto; top: auto; width: 280px; height: 270px; }
+    .samples-info { position: relative; left: auto; top: auto; width: min(90vw, 340px); }
+    .samples-controls { right: 50%; transform: translateX(50%); bottom: 44px; }
   }
 </style>
 </head>
@@ -808,7 +841,8 @@
       <span>OGLAK SOUND</span>
     </a>
 
-    <a href="#donation" class="btn-outline">
+    <!-- TODO: добавить ссылку Donation позже -->
+    <a href="#" class="btn-outline">
       <svg viewBox="0 0 143 38" preserveAspectRatio="none" aria-hidden="true">
         <path d="M 1,1 L 133,1 L 142,10 L 142,37 L 10,37 L 1,28 Z"/>
       </svg>
@@ -832,9 +866,10 @@
         <strong>Key Genres:</strong> Future Garage, Chillstep, 2-step, Ambient, Post-dubstep, Deep dubstep, Psychill, Chillwave, Experimental, Lofi Hip Hop.
       </p>
       <div class="about-pill">
-        <a href="#" target="_blank" rel="noopener">Bandcamp</a>
-        <a href="#" target="_blank" rel="noopener">Spotify</a>
-        <a href="#" target="_blank" rel="noopener">Apple Music</a>
+        <a href="https://oglak.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a>
+        <!-- TODO: добавить ссылки Spotify и AppleMusic позже -->
+        <a href="#">Spotify</a>
+        <a href="#">AppleMusic</a>
       </div>
     </div>
   </section>
@@ -844,7 +879,7 @@
     <div class="products-layout">
       <div class="products-left">
         <div class="card-label">Online Lessons</div>
-        <div class="folder-card lessons-card">
+        <div class="folder-card lessons-card" data-go="book">
           <div class="folder-card-mask">
             <img src="./assets/lessons.png" alt="Online Lessons">
           </div>
@@ -856,12 +891,12 @@
 
       <div class="products-right">
         <div>
-          <a href="#book-lesson" class="btn-solid">
+          <button type="button" class="btn-solid" data-go="book">
             <svg viewBox="0 0 217 38" preserveAspectRatio="none" aria-hidden="true">
               <path d="M 1,1 L 207,1 L 216,10 L 216,37 L 10,37 L 1,28 Z"/>
             </svg>
             <span>Book Lesson</span>
-          </a>
+          </button>
           <p class="products-desc">
             Bring the OGLAK sound into your space. Explore limited vinyl, cassettes, merch, and 1-on-1 online lessons crafted to inspire your everyday life and creativity.
           </p>
@@ -870,6 +905,7 @@
         <div class="products-grid">
           <div>
             <div class="card-label">Merch</div>
+            <!-- TODO: добавить ссылку Merch позже -->
             <div class="folder-card mini-card">
               <div class="folder-card-mask">
                 <img src="./assets/merch.png" alt="Merch">
@@ -881,6 +917,7 @@
           </div>
           <div>
             <div class="card-label">Vinyl</div>
+            <!-- TODO: добавить ссылку Vinyl позже -->
             <div class="folder-card mini-card">
               <div class="folder-card-mask">
                 <img src="./assets/vinyl.png" alt="Vinyl">
@@ -892,6 +929,7 @@
           </div>
           <div>
             <div class="card-label">Cassettes</div>
+            <!-- TODO: добавить ссылку Cassettes позже -->
             <div class="folder-card mini-card">
               <div class="folder-card-mask">
                 <img src="./assets/cassettes.png" alt="Cassettes">
@@ -906,41 +944,67 @@
     </div>
   </section>
 
-  <!-- 04. SAMPLES -->
+  <!-- 03.2. BOOK LESSON (Online Lesson Form) -->
+  <section id="page-book" class="page">
+    <div class="book-layout">
+      <p class="book-desc">
+        Please leave your email address and write your preferred day and time for the lesson, and I will get back to you as soon as possible.
+      </p>
+      <form id="lessonForm" class="book-form" action="https://formspree.io/f/mdezlrej" method="POST">
+        <input class="book-input" type="email" id="email" name="email" placeholder="Your Email" required>
+        <textarea class="book-textarea" id="message" name="message" placeholder="Write your preferred day and time here" required></textarea>
+        <button type="submit" class="btn-solid book-submit" id="sendBtn">
+          <svg viewBox="0 0 367 38" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M 1,1 L 357,1 L 366,10 L 366,37 L 10,37 L 1,28 Z"/>
+          </svg>
+          <span id="sendBtnText">Send</span>
+        </button>
+        <div class="book-error" id="bookError"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- 03.3. THANKS -->
+  <section id="page-thanks" class="page">
+    <div class="thanks-layout">
+      <div class="thanks-line-1">Message sent.</div>
+      <div class="thanks-line-2">Thank you!</div>
+    </div>
+  </section>
+
+  <!-- 04. SAMPLES (точная сетка Figma 1440px) -->
   <section id="page-samples" class="page">
-    <div class="samples-layout">
-      <div class="samples-carousel" id="samplesCarousel"></div>
+    <div class="samples-stage" id="samplesStage">
+      <div id="samplesCarousel"></div>
 
       <div class="samples-info">
         <div class="pack-badge" id="packBadge">Free</div>
         <h2 class="pack-title" id="packTitle">Melodic Techno Sample Pack</h2>
-        <p class="pack-desc" id="packDesc">
-          Dark, deep and expansive: Dark Melodic Techno explores the sound of techno through a curated collection of stomping beats, big-room basslines, and expansive melodic progressions. Get to grips with an extensive, authentic set of tools for the club for a no-frills take on the fundamentals of techno.
-        </p>
+        <p class="pack-desc" id="packDesc"></p>
 
-        <a href="#pack-action" id="packBtn" class="btn-dark-wide">
+        <!-- TODO: добавить ссылки на паки позже -->
+        <a href="#" id="packBtn" class="btn-dark-wide">
           <svg viewBox="0 0 217 38" preserveAspectRatio="none" aria-hidden="true">
             <path d="M 1,1 L 207,1 L 216,10 L 216,37 L 10,37 L 1,28 Z"/>
           </svg>
           <span id="packBtnText">Get This Pack Free</span>
         </a>
       </div>
-    </div>
 
-    <div class="samples-controls">
-      <div class="pagination" id="pagination">
-        <button class="page-num active" data-index="0">1</button>
-        <button class="page-num" data-index="1">2</button>
-        <button class="page-num" data-index="2">3</button>
-        <button class="page-num" data-index="3">4</button>
-      </div>
-      <div class="carousel-arrows">
-        <button class="circle-arrow" id="arrowPrev" aria-label="Предыдущий">
-          <svg viewBox="0 0 9 9"><polygon points="7,1 2,4.5 7,8"/></svg>
-        </button>
-        <button class="circle-arrow" id="arrowNext" aria-label="Следующий">
-          <svg viewBox="0 0 9 9"><polygon points="2,1 7,4.5 2,8"/></svg>
-        </button>
+      <div class="samples-controls">
+        <div class="pagination" id="pagination">
+          <button class="page-num active" data-index="0">1</button>
+          <button class="page-num" data-index="1">2</button>
+          <button class="page-num" data-index="2">3</button>
+        </div>
+        <div class="carousel-arrows">
+          <button class="circle-arrow" id="arrowPrev" aria-label="Предыдущий">
+            <svg viewBox="0 0 9 9"><polygon points="7,1 2,4.5 7,8"/></svg>
+          </button>
+          <button class="circle-arrow" id="arrowNext" aria-label="Следующий">
+            <svg viewBox="0 0 9 9"><polygon points="2,1 7,4.5 2,8"/></svg>
+          </button>
+        </div>
       </div>
     </div>
   </section>
@@ -956,20 +1020,21 @@
         Open for collaborations, bookings, and creative projects. Follow my channels to stay updated, and consider supporting my work with a donation — it directly fuels new music and independent art.
       </p>
       <div class="contacts-links">
-        <a href="#" target="_blank" rel="noopener">Bandcamp</a>
-        <a href="#" target="_blank" rel="noopener">Spotify</a>
-        <a href="#" target="_blank" rel="noopener">Apple Music</a>
-        <a href="#" target="_blank" rel="noopener">YouTube</a>
-        <a href="#" target="_blank" rel="noopener">Instagram</a>
-        <a href="#" target="_blank" rel="noopener">TikTok</a>
-        <a href="#" target="_blank" rel="noopener">Behance</a>
-        <a href="mailto:hello@example.com">Gmail</a>
+        <a href="https://oglak.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a>
+        <!-- TODO: добавить ссылки Spotify и AppleMusic позже -->
+        <a href="#">Spotify</a>
+        <a href="#">AppleMusic</a>
+        <a href="https://soundcloud.com/oglak" target="_blank" rel="noopener">SoundCloud</a>
+        <a href="https://www.youtube.com/@oglk9338" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://www.instagram.com/oglak_sound?avpt=bW8yd3FtMGpyMmFt&utm_source=qr" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://www.tiktok.com/@oglak_sound?_r=1&_t=ZS-9CMcaweGdmO" target="_blank" rel="noopener">TikTok</a>
+        <a href="mailto:oglakmusic@gmail.com">Gmail</a>
       </div>
     </div>
   </section>
 </div>
 
-<!-- Тонкая линия внизу для Products / Samples -->
+<!-- Тонкая линия внизу для подстраниц -->
 <div class="bottom-hairline" aria-hidden="true"></div>
 
 <!-- Единая навигационная панель -->
@@ -992,7 +1057,7 @@
         <svg viewBox="0 0 9 9" fill="#A1C4CB"><polygon points="8,1 1,4.5 8,8"/></svg>
         <svg viewBox="0 0 9 9" fill="#A1C4CB"><polygon points="8,1 1,4.5 8,8"/></svg>
       </span>
-      <span>Back</span>
+      <span id="backBtnText">Back</span>
     </button>
     <div class="subpage-title" id="subpageTitle">Products</div>
   </div>
@@ -1103,16 +1168,30 @@ addEventListener('resize', () => {
 const pages = document.querySelectorAll('.page');
 const navLinks = document.querySelectorAll('.nav-link');
 const subpageTitle = document.getElementById('subpageTitle');
+const backBtnText = document.getElementById('backBtnText');
+let currentPage = 'home';
 
 function goTo(pageName) {
+  currentPage = pageName;
   pages.forEach(p => p.classList.toggle('active', p.id === `page-${pageName}`));
   navLinks.forEach(l => l.classList.toggle('active', l.dataset.page === pageName));
 
-  const isSub = pageName === 'products' || pageName === 'samples';
+  const isSub = ['products', 'samples', 'book', 'thanks'].includes(pageName);
   document.body.classList.toggle('subpage', isSub);
 
-  if (pageName === 'products') subpageTitle.textContent = 'Products';
-  if (pageName === 'samples') subpageTitle.textContent = 'Sample Packs';
+  if (pageName === 'products') {
+    subpageTitle.textContent = 'Products';
+    backBtnText.textContent = 'Back';
+  } else if (pageName === 'samples') {
+    subpageTitle.textContent = 'Sample Packs';
+    backBtnText.textContent = 'Back';
+  } else if (pageName === 'book') {
+    subpageTitle.textContent = 'Online Lesson';
+    backBtnText.textContent = 'Back';
+  } else if (pageName === 'thanks') {
+    subpageTitle.textContent = 'Online Lesson';
+    backBtnText.textContent = 'Back Home';
+  }
 
   if (pageName === 'home') {
     bgEl.classList.remove('dimmed');
@@ -1122,6 +1201,15 @@ function goTo(pageName) {
     bgEl.classList.remove('dimmed');
     logoTargetY = 3.05;
     logoTargetScale = 0.46;
+  } else if (pageName === 'book') {
+    /* Точный уменьшенный масштаб для 98x149px в Figma */
+    bgEl.classList.remove('dimmed');
+    logoTargetY = 2.85;
+    logoTargetScale = 0.27;
+  } else if (pageName === 'thanks') {
+    bgEl.classList.remove('dimmed');
+    logoTargetY = 0.45;
+    logoTargetScale = 0.42;
   } else {
     bgEl.classList.add('dimmed');
   }
@@ -1141,9 +1229,41 @@ document.querySelectorAll('[data-go]').forEach(el => {
   });
 });
 
-document.getElementById('backBtn').addEventListener('click', () => goTo('home'));
+document.getElementById('backBtn').addEventListener('click', () => {
+  if (currentPage === 'book') goTo('products');
+  else goTo('home');
+});
 
-/* --- КАРУСЕЛЬ SAMPLE PACKS --- */
+/* --- ФОРМА ONLINE LESSON (FORMSPREE) --- */
+const lessonForm = document.getElementById('lessonForm');
+const sendBtnText = document.getElementById('sendBtnText');
+const bookError = document.getElementById('bookError');
+
+lessonForm.addEventListener('submit', async e => {
+  e.preventDefault();
+  bookError.textContent = '';
+  sendBtnText.textContent = 'Sending...';
+
+  try {
+    const res = await fetch(lessonForm.action, {
+      method: 'POST',
+      body: new FormData(lessonForm),
+      headers: { 'Accept': 'application/json' }
+    });
+    if (res.ok) {
+      lessonForm.reset();
+      goTo('thanks');
+    } else {
+      bookError.textContent = 'Error sending message. Please try again.';
+    }
+  } catch (err) {
+    bookError.textContent = 'Network error. Please try again.';
+  } finally {
+    sendBtnText.textContent = 'Send';
+  }
+});
+
+/* --- КАРУСЕЛЬ SAMPLE PACKS (pack-1.png, pack-2.png, pack-3.png) --- */
 const CARD_STROKE_SVG = `<svg class="folder-card-stroke" viewBox="0 0 210 202" preserveAspectRatio="none" aria-hidden="true"><path d="M28.9841 0.5C18.4907 0.5 9.98405 9.00659 9.98405 19.5V106.197C9.98405 110.491 8.27829 114.609 5.24202 117.646C2.20576 120.682 0.5 124.8 0.5 129.094V182.773C0.5 193.266 9.00659 201.773 19.5 201.773H175.286C180.325 201.773 185.158 199.771 188.721 196.208L203.935 180.993C207.499 177.43 209.5 172.597 209.5 167.558V19.5C209.5 9.00657 200.994 0.5 190.5 0.5H28.9841Z"/></svg>`;
 
 const packs = [
@@ -1153,31 +1273,23 @@ const packs = [
     desc: 'Dark, deep and expansive: Dark Melodic Techno explores the sound of techno through a curated collection of stomping beats, big-room basslines, and expansive melodic progressions. Get to grips with an extensive, authentic set of tools for the club for a no-frills take on the fundamentals of techno.',
     btn: 'Get This Pack Free',
     paid: false,
-    img: './assets/sample-pack.png'
+    img: './assets/pack-2.png'
   },
   {
     badge: 'Buy',
-    title: 'Melodic Techno Sample Pack',
-    desc: 'Dark, deep and expansive: Dark Melodic Techno explores the sound of techno through a curated collection of stomping beats, big-room basslines, and expansive melodic progressions. Get to grips with an extensive, authentic set of tools for the club for a no-frills take on the fundamentals of techno.',
+    title: 'Future Garage Atmosphere',
+    desc: 'Textured foley loops, warm sub-bass hits, vinyl crackles, and late-night vocal chops tailored for Future Garage, 2-step, and Chillstep productions.',
     btn: 'Buy This Pack',
     paid: true,
-    img: './assets/sample-pack.png'
+    img: './assets/pack-3.png'
   },
   {
     badge: 'Free',
-    title: 'Future Garage Atmosphere',
-    desc: 'Textured foley loops, warm sub-bass hits, vinyl crackles, and late-night vocal chops tailored for Future Garage, 2-step, and Chillstep productions.',
+    title: 'OGLAK Edition V1',
+    desc: 'Deep ambient pads, evolving Serum 2 presets, and organic percussive one-shots designed to add warmth and movement to your arrangements.',
     btn: 'Get This Pack Free',
     paid: false,
-    img: './assets/sample-pack.png'
-  },
-  {
-    badge: 'Buy',
-    title: 'OGLAK Analog Textures',
-    desc: 'Deep ambient pads, evolving Serum 2 presets, and organic percussive one-shots designed to add warmth and movement to your arrangements.',
-    btn: 'Buy This Pack',
-    paid: true,
-    img: './assets/sample-pack.png'
+    img: './assets/pack-1.png'
   }
 ];
 
