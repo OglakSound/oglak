@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://oglaksound.github.io/oglak/sitemap.xml
